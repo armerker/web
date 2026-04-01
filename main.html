@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДОМКОТ — Главная (ЛР3)</title>
+
+    <!--  АНАЛИТИКА (Требование 6) -->
+    <script async src="https://www.googletagmanager.com"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-XXXXX-Y');
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%;
+            font-family: Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            overflow: hidden; /* Убираем прокрутку, так как .hero имеет height: 100vh и всё помещается */
+        }
+
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+                        url('bg.PNG') center/cover no-repeat;
+        }
+
+        header, footer {
+            background: rgba(45, 42, 42, 0.95);
+            padding: 15px 10%;
+            z-index: 100; /* Более высокий z-index, чтобы header и footer были поверх фона */
+        }
+
+        header { display: flex; align-items: center; }
+        .logo { font-weight: bold; font-size: 1.2rem; margin-right: 40px; }
+
+        /* Ссылки в меню тоже должны вести на правильные файлы */
+        nav a { color: rgba(255,255,255,0.7); text-decoration: none; margin-right: 20px; font-size: 14px; }
+        nav a.active { color: #fff; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 200; /* Чтобы кнопка была поверх всего */
+        }
+
+        .btn {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 18px 60px;
+            text-decoration: none; /* Убираем подчеркивание у ссылки */
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            /* Анимация появления */
+            animation: fadeInUp 1s ease-out forwards; /* forwards — сохранить состояние после завершения анимации */
+            transition: 0.3s; /* Плавные изменения при наведении */
+        }
+
+        .btn:hover {
+            background: #0056b3; /* Темнее при наведении */
+            transform: scale(1.05); /* Немного увеличиваем при наведении */
+        }
+
+        @keyframes fadeInUp { /* Определение анимации появления снизу вверх */
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer { text-align: center; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <header>
+            <div class="logo">ДОМКОТ</div>
+            <nav>
+                <a href="index.html" class="active">Home</a> <!-- Активная ссылка на главную -->
+                <a href="list.html">Features</a> <!-- Ссылка на страницу каталога (list.html) -->
+                <a href="form.html">Order</a> <!-- Ссылка на форму заказа -->
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!--  ИСПРАВЛЕНА ССЫЛКА НА ВАШ ФАЙЛ LIST.HTML -->
+            <a href="list.html" class="btn" id="main-btn">Заказать домашнее животное</a> <!-- Кнопка-ссылка на каталог -->
+        </main>
+
+        <footer id="main-footer">ДОМКОТ® 2026</footer>
+    </div>
+
+    <script src="https://code.jquery.com"></script>
+
+    <script>
+        $(document).ready(function() {
+            // ОТЛАДКА (Требование 2 ЛР3)
+            console.log("--- ОТЛАДКА ЛР3 ---");
+            console.log("Кнопка привязана к файлу: " + $('#main-btn').attr('href')); // Выводим путь, куда ведет кнопка
+
+            // Динамика через JS (Требование 5)
+            $('#main-btn').on('click', function() { // Обработчик клика на кнопку
+                console.info("Переход на страницу списка (list.html)..."); // Просто выводим сообщение в консоль (переход происходит по ссылке)
+            });
+        });
+    </script>
+</body>
+</html>

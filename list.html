@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДОМКОТ — Каталог животных (ЛР3)</title>
+
+    <!-- 📊 АНАЛИТИКА -->
+    <script async src="https://www.googletagmanager.com"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-XXXXX-Y');
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%;
+            font-family: -apple-system, system-ui, sans-serif;
+            color: #333;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
+                        url('bg.PNG') center/cover no-repeat fixed;
+        }
+
+        header, footer {
+            background: rgba(45, 42, 42, 0.9);
+            color: white;
+            padding: 15px 10%;
+        }
+        header { display: flex; align-items: center; }
+        .logo { font-weight: bold; margin-right: 30px; text-transform: uppercase; }
+        nav a { color: rgba(255,255,255,0.7); text-decoration: none; margin-right: 20px; font-size: 14px; }
+        nav a:hover, nav a.active { color: #fff; }
+
+        .cards-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 40px 20px;
+            overflow-x: auto;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            width: 220px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            cursor: pointer;
+        }
+
+        /* Стили для поиска */
+        .card.hidden {
+            display: none;
+        }
+
+        .card.search-highlight {
+            animation: searchPulse 0.5s ease-in-out;
+            box-shadow: 0 0 0 3px #FF3F34, 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        @keyframes searchPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 #FF3F34;
+            }
+            50% {
+                transform: scale(1.02);
+                box-shadow: 0 0 0 5px #FF3F34;
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 3px #FF3F34;
+            }
+        }
+
+        .card-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-bottom: 2px solid #FF3F34;
+        }
+
+        .card-body {
+            padding: 12px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .card-text {
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 12px;
+            min-height: 35px;
+            line-height: 1.4;
+        }
+
+        .btn-card {
+            display: block;
+            background: #FF3F34;
+            color: white;
+            padding: 8px 12px;
+            text-decoration: none;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .btn-card:hover { background: #e6352a; }
+
+        footer { text-align: center; font-size: 13px; }
+
+        /* Стили для скроллбара */
+        .cards-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .cards-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+        .cards-container::-webkit-scrollbar-thumb {
+            background: #FF3F34;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <header>
+            <div class="logo">ДОМКОТ</div>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="list.html" class="active">Catalog</a>
+                <a href="form.html">Order</a>
+            </nav>
+        </header>
+
+        <!-- БЛОК ПОИСКА -->
+        <div style="display: flex; justify-content: center; padding: 20px 20px 0 20px;">
+            <div style="background: rgba(255, 255, 255, 0.95); border-radius: 50px; padding: 5px; display: inline-flex; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <input type="text" id="searchInput" placeholder=" Введите букву или слово..." style="border: none; padding: 12px 20px; width: 300px; border-radius: 50px; font-size: 14px; outline: none; background: transparent;">
+                <button id="searchBtn" style="background: #FF3F34; color: white; border: none; padding: 8px 20px; border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: bold; margin-left: 5px;">Найти</button>
+                <button id="clearBtn" style="background: #6c757d; color: white; border: none; padding: 8px 20px; border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: bold; margin-left: 5px;">Сброс</button>
+            </div>
+        </div>
+        <div id="resultInfo" style="text-align: center; margin-top: 10px; margin-bottom: 0px; font-size: 13px; color: rgba(255,255,255,0.9);"></div>
+
+        <main class="cards-container">
+            <!-- КАРТОЧКА 1: Кот -->
+            <div class="card" data-animal="cat">
+                <img src="cat.PNG" alt="Кот" class="card-img">
+                <div class="card-body">
+                    <div class="card-title">КОТ БАРСИК%</div>
+                    <p class="card-text">7 лет, любит играть</p>
+                    <a href="#" class="btn-card">ВЫБРАТЬ</a>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 2: Щенок -->
+            <div class="card" data-animal="dog">
+                <img src="dog.PNG" alt="Щенок" class="card-img">
+                <div class="card-body">
+                    <div class="card-title">ЩЕНОКЮ ДЖЕК:</div>
+                    <p class="card-text">6 месяцев, принесет счастье</p>
+                    <a href="#" class="btn-card">ВЫБРАТЬ</a>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 3: Птичка -->
+            <div class="card" data-animal="bird">
+                <img src="bird.PNG" alt="Птичка" class="card-img">
+                <div class="card-body">
+                    <div class="card-title">ПТИЧКА КЕРЛ!</div>
+                    <p class="card-text">1 год, поет по утрам</p>
+                    <a href="item.html" class="btn-card">ОПИСАНИЕ</a>
+                </div>
+            </div>
+        </main>
+
+        <footer>ДОМКОТ© 2026</footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            const cards = $('.card');
+
+            console.log("--- КАТАЛОГ ЗАГРУЖЕН ---");
+            console.log("Доступно животных: " + cards.length);
+
+            // Функция поиска (ищет по частичному совпадению в заголовке И описании)
+            function searchAnimals() {
+                const searchTerm = $('#searchInput').val().trim().toLowerCase();
+                let foundCount = 0;
+                let foundCards = [];
+
+                if (searchTerm === '') {
+                    // Если поиск пустой - показываем все карточки
+                    cards.removeClass('hidden search-highlight');
+                    $('#resultInfo').text('');
+                    console.log("Поиск очищен, показаны все карточки");
+                    return;
+                }
+
+                console.log(` Поиск по запросу: "${searchTerm}"`);
+
+                cards.each(function() {
+                    const $card = $(this);
+                    // Получаем название и описание
+                    const title = $card.find('.card-title').text().toLowerCase();
+                    const desc = $card.find('.card-text').text().toLowerCase();
+
+                    // ПРОВЕРКА НА ЧАСТИЧНОЕ СОВПАДЕНИЕ (если буква или часть слова есть)
+                    const matchesTitle = title.includes(searchTerm);
+                    const matchesDesc = desc.includes(searchTerm);
+
+                    if (matchesTitle || matchesDesc) {
+                        // Если есть совпадение - показываем карточку
+                        $card.removeClass('hidden');
+                        foundCount++;
+                        foundCards.push($card);
+
+                        // Добавляем анимацию выделения
+                        $card.addClass('search-highlight');
+                        setTimeout(() => {
+                            $card.removeClass('search-highlight');
+                        }, 1500);
+
+                        // Логируем где найдено совпадение
+                        if (matchesTitle && matchesDesc) {
+                            console.log(`   "${title}" - найдено в названии и описании`);
+                        } else if (matchesTitle) {
+                            console.log(`   "${title}" - найдено в названии`);
+                        } else if (matchesDesc) {
+                            console.log(`   "${title}" - найдено в описании: "${desc}"`);
+                        }
+                    } else {
+                        // Нет совпадений - скрываем карточку
+                        $card.addClass('hidden');
+                        const title = $card.find('.card-title').text();
+                        console.log(`   "${title}" - не найдено`);
+                    }
+                });
+
+                // Показываем результат поиска
+                if (foundCount === 0) {
+                    $('#resultInfo').text(` Ничего не найдено по запросу "${searchTerm}"`);
+                    console.log(` Результат: ничего не найдено`);
+                } else {
+                    $('#resultInfo').text(` Найдено: ${foundCount} результат(ов) по запросу "${searchTerm}"`);
+                    console.log(` Результат: найдено ${foundCount} карточек`);
+                }
+            }
+
+            // Поиск по кнопке
+            $('#searchBtn').on('click', searchAnimals);
+
+            // Сброс поиска
+            $('#clearBtn').on('click', function() {
+                $('#searchInput').val('');
+                cards.removeClass('hidden search-highlight');
+                $('#resultInfo').text('');
+                console.log(" Поиск сброшен, показаны все карточки");
+            });
+
+            // Поиск по Enter
+            $('#searchInput').on('keypress', function(e) {
+                if (e.which === 13) {
+                    searchAnimals();
+                }
+            });
+
+            // Динамика: увеличение карточки при клике
+            cards.on('click', function() {
+                cards.css({'opacity': '0.6', 'transform': 'scale(0.95)'});
+                $(this).css({'opacity': '1', 'transform': 'scale(1.05)'});
+                console.info(" Просмотр: " + $(this).find('.card-title').text());
+
+                // Сброс через 1 секунду
+                setTimeout(() => {
+                    cards.css({'opacity': '1', 'transform': 'scale(1)'});
+                }, 1000);
+            });
+
+            // Сброс фокуса при клике на фон
+            $('.cards-container').on('click', function(e) {
+                if (e.target === this) {
+                    cards.css({'opacity': '1', 'transform': 'scale(1)'});
+                }
+            });
+        });
+    </script>
+</body>
+</html>

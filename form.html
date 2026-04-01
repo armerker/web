@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"> <!-- Указывает кодировку документа (UTF-8 поддерживает русский язык) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Адаптация для мобильных устройств: ширина = ширине экрана, масштаб 1 -->
+    <title>ДОМКОТ — Форма заказа (ЛР3)</title> <!-- Заголовок вкладки браузера -->
+
+    <!-- ПОДКЛЮЧЕНИЕ ВЕБ-АНАЛИТИКИ (Требование 6) -->
+    <!-- Асинхронная загрузка скрипта Google Tag Manager (не блокирует отрисовку страницы) -->
+    <script async src="https://www.googletagmanager.com"></script>
+    <script>
+      // Инициализация массива данных для Google Analytics
+      window.dataLayer = window.dataLayer || [];
+      // Функция для отправки событий в аналитику
+      function gtag(){dataLayer.push(arguments);}
+      // Отправляем событие "начало сессии" с текущей датой
+      gtag('js', new Date());
+      // Настраиваем идентификатор отслеживания (UA-XXXXX-Y — нужно заменить на реальный)
+      gtag('config', 'UA-XXXXX-Y');
+    </script>
+
+    <style>
+        /* Основные стили страницы */
+        * { margin: 0; padding: 0; box-sizing: border-box; } /* Сброс отступов у всех элементов, box-sizing: border-box — ширина включает padding и border */
+
+        body, html {
+            height: 100%; /* Растягиваем body и html на всю высоту окна */
+            font-family: Arial, sans-serif; /* Шрифт по умолчанию */
+            color: white; /* Цвет текста по умолчанию белый */
+            background-color: #1a1a1a; /* Темно-серый фон на случай, если фоновая картинка не загрузится */
+        }
+
+        .hero {
+            height: 100vh; /* Высота 100% от высоты окна браузера (viewport) */
+            display: flex; /* Flexbox-контейнер для удобного расположения header, main и footer */
+            flex-direction: column; /* Располагаем дочерние элементы вертикально (колонкой) */
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), /* Полупрозрачный черный градиент поверх картинки для читаемости текста */
+                        url('bg.PNG') center/cover no-repeat; /* Фоновая картинка bg.PNG, центрирована, покрывает весь блок, без повторения */
+        }
+
+        header, footer {
+            background: rgba(45, 42, 42, 0.9); /* Полупрозрачный темно-серый фон (0.9 = 90% непрозрачности) */
+            padding: 15px 10%; /* Внутренние отступы: сверху/снизу 15px, слева/справа 10% от ширины родителя */
+        }
+
+        header { display: flex; align-items: center; } /* Для header: flex-контейнер с вертикальным центрированием элементов */
+        .logo { font-weight: bold; margin-right: 30px; text-transform: uppercase; } /* Логотип: жирный, отступ справа, все буквы заглавные */
+
+        nav a { color: rgba(255,255,255,0.7); text-decoration: none; margin-right: 20px; font-size: 14px; } /* Стили ссылок в навигации: цвет полупрозрачный белый, без подчеркивания, отступ справа */
+        nav a.active { color: #fff; border-bottom: 1px solid #007bff; } /* Активная ссылка: белый цвет, нижнее подчеркивание синее */
+
+        .main-content {
+            flex: 1; /* Занимает всё свободное пространство между header и footer */
+            display: flex;
+            justify-content: center; /* Горизонтальное центрирование содержимого */
+            align-items: center; /* Вертикальное центрирование содержимого */
+            padding: 20px;
+        }
+
+        /* Стиль контейнера формы (DOM элемент) */
+        .order-container {
+            width: 100%;
+            max-width: 500px; /* Максимальная ширина контейнера 500px, чтобы форма не растягивалась на широких экранах */
+            background: rgba(0, 0, 0, 0.6); /* Полупрозрачный черный фон */
+            padding: 30px; /* Внутренние отступы */
+            border-radius: 8px; /* Скругленные углы */
+        }
+
+        .form-group { margin-bottom: 20px; } /* Отступ снизу у каждого блока с полем ввода */
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #ddd; } /* Стили для label: блочный элемент, отступ снизу */
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid transparent; /* Прозрачная рамка, место под рамку зарезервировано, чтобы при фокусе не прыгала верстка */
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.9); /* Почти белый фон */
+            font-size: 1rem;
+            outline: none; /* Убираем стандартное обведение при фокусе */
+            transition: 0.3s; /* Плавные анимации для всех изменяемых свойств */
+        }
+
+        /* Динамика при фокусе через CSS */
+        .form-input:focus { border-color: #007bff; } /* При фокусе на поле ввода рамка становится синей */
+
+        .btn-submit {
+            background: #007bff; /* Синий фон кнопки */
+            color: white;
+            padding: 12px 30px;
+            border: none; /* Убираем стандартную рамку кнопки */
+            border-radius: 4px;
+            cursor: pointer; /* Курсор в виде руки при наведении */
+            font-weight: bold;
+        }
+
+        footer { text-align: center; font-size: 14px; } /* Текст в подвале по центру */
+
+        /* Класс для динамического сообщения через JS */
+        .success-message { text-align: center; animation: fadeIn 0.5s; } /* Анимация появления */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } } /* Определение анимации fadeIn (появление) */
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <!-- НАВИГАЦИЯ -->
+        <header>
+            <div class="logo">ДОМКОТ</div> <!-- Логотип сайта -->
+            <nav>
+                <a href="index.html">Home</a> <!-- Ссылка на главную страницу -->
+                <a href="catalog.html">Features</a> <!-- Ссылка на страницу каталога (обратите внимание: в вашем коде она ведет на catalog.html, но в других файлах используется list.html — нужно согласовать) -->
+                <a href="form.html" class="active">Order</a> <!-- Активная ссылка на текущую страницу формы -->
+            </nav>
+        </header>
+
+        <!-- КОНТЕНТ С ФОРМОЙ (Объект DOM для манипуляций) -->
+        <main class="main-content" id="dynamic-area"> <!-- id="dynamic-area" — это место, которое будет изменяться скриптом после отправки формы -->
+            <div class="order-container">
+                <form id="order-form"> <!-- id="order-form" — форма, отправку которой мы перехватываем в JS -->
+                    <div class="form-group">
+                        <label for="email">Email address</label> <!-- for="email" связывает label с полем ввода по id -->
+                        <input type="email" id="email" class="form-input" placeholder="Enter email" required> <!-- required — обязательное поле -->
+                    </div>
+
+                    <div class="form-group">
+                        <label for="message">Ваше сообщение</label>
+                        <textarea id="message" class="form-textarea" placeholder="Опишите ваши пожелания..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submit-btn">Submit</button> <!-- Кнопка отправки формы -->
+                </form>
+            </div>
+        </main>
+
+        <footer>ДОМКОТ® 2026</footer> <!-- Подвал сайта -->
+    </div>
+
+    <!-- ПОДКЛЮЧЕНИЕ БИБЛИОТЕКИ JQUERY (Требование 3) -->
+    <!-- jQuery упрощает манипуляции с DOM и обработку событий -->
+    <script src="https://code.jquery.com"></script>
+
+    <!-- СОБСТВЕННЫЙ СКРИПТ (Требование 4, 5) -->
+    <script>
+        $(document).ready(function() { // Ждем полной загрузки DOM-дерева, затем выполняем код
+            // 1. Изучение DOM: выбор формы и контейнера
+            const $form = $('#order-form'); // Находим элемент с id="order-form" и сохраняем в переменную (знак $ — соглашение, что это jQuery-объект)
+            const $area = $('#dynamic-area'); // Находим контейнер, который будем изменять после отправки
+
+            // 2. Обработка события отправки (Требование 5)
+            $form.on('submit', function(event) { // Вешаем обработчик на событие submit формы
+                // Отмена стандартного поведения (страница не перезагружается)
+                event.preventDefault(); // Без этого страница бы перезагрузилась и отправила данные на сервер
+
+                // 3. Получение данных из полей (DOM манипуляции)
+                const userData = {
+                    email: $('#email').val(),   // .val() — получаем значение из поля ввода
+                    message: $('#message').val(),
+                    date: new Date().toLocaleString() // Текущая дата и время в локальном формате
+                };
+
+                // 4. СРЕДСТВА ОТЛАДКИ (Требование 2)
+                // Откройте F12 -> Console, чтобы увидеть этот лог
+                console.log("--- ОТЛАДКА ФОРМЫ ---");
+                console.dir(userData); // console.dir выводит объект в виде раскрывающегося списка
+                console.log("Форма успешно валидирована и перехвачена скриптом.");
+
+                // 5. Динамическое изменение интерфейса (Требование 4)
+                $area.fadeOut(300, function() { // Плавно скрываем контейнер с формой за 300 мс, после завершения анимации выполняем функцию
+                    $(this).html(`  // this внутри callback — это элемент, на котором вызван fadeOut (то есть $area). .html() заменяет содержимое
+                        <div class="success-message">
+                            <h2 style="font-size: 2.5rem; margin-bottom: 20px;">✅ ЗАКАЗ ПРИНЯТ</h2>
+                            <p>Мы отправим подтверждение на <b>${userData.email}</b></p>
+                            <br>
+                            <a href="index.html" style="color: #007bff; text-decoration: none;">Вернуться на главную</a>
+                        </div>
+                    `).fadeIn(500); // После замены содержимого плавно показываем блок за 500 мс
+                });
+            });
+
+            // Дополнительная динамика: логирование в консоль при фокусе
+            $('.form-input').on('focus', function() { // При фокусе на любом поле с классом .form-input
+                console.log("Пользователь начал ввод в поле: " + this.id); // Выводим в консоль id поля
+            });
+        });
+    </script>
+</body>
+</html>

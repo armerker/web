@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ДОМКОТ — Птичка Керл (ЛР3)</title>
+
+    <!-- ПОДКЛЮЧЕНИЕ АНАЛИТИКИ (Требование 6) -->
+    <script async src="https://www.googletagmanager.com"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-XXXXX-Y');
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%;
+            font-family: Arial, sans-serif;
+            color: #333; /* Темно-серый цвет текста для контраста на светлом фоне карточки */
+        }
+
+        .hero {
+            min-height: 100vh; /* Минимальная высота 100% экрана, может растягиваться */
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)),
+                        url('bg.PNG') center/cover no-repeat fixed; /* fixed — фон фиксирован при прокрутке */
+        }
+
+        header, footer {
+            background: rgba(45, 42, 42, 0.95);
+            color: white;
+            padding: 15px 10%;
+        }
+        header { display: flex; align-items: center; }
+        .logo { font-weight: bold; margin-right: 30px; text-transform: uppercase; }
+        nav a { color: rgba(255,255,255,0.7); text-decoration: none; margin-right: 20px; font-size: 14px; }
+        footer { text-align: center; font-size: 14px; }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .description-card {
+            background: rgba(255, 255, 255, 0.95); /* Почти белый фон карточки */
+            max-width: 1000px;
+            width: 100%;
+            display: flex; /* Горизонтальное расположение текстовой части и картинки */
+            border-radius: 4px;
+            overflow: hidden; /* Чтобы скругленные углы обрезали содержимое */
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4); /* Тень для объема */
+        }
+
+        .info-side {
+            flex: 1.5; /* Занимает 1.5 части от свободного пространства (картинка занимает 1 часть) */
+            padding: 40px;
+            display: flex;
+            flex-direction: column; /* Вертикальное расположение элементов внутри info-side */
+        }
+
+        /* Эффект для заголовка при взаимодействии с JS */
+        #bird-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            transition: color 0.3s; /* Плавное изменение цвета при наведении на картинку (через JS) */
+        }
+
+        .info-side p {
+            font-size: 0.95rem;
+            line-height: 1.6; /* Межстрочный интервал */
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        .image-side {
+            flex: 1; /* Занимает 1 часть от свободного пространства */
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.02); /* Почти прозрачный фон */
+        }
+
+        /* Интерактивная картинка */
+        .bird-image {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 4px;
+            cursor: pointer; /* Курсор-рука, чтобы показать, что картинка интерактивна */
+            transition: transform 0.5s ease; /* Плавное изменение трансформации (масштабирования и поворота) */
+        }
+
+        .btn-order {
+            align-self: flex-start; /* Выравнивание кнопки по левому краю внутри flex-контейнера */
+            background: #007bff;
+            color: white;
+            padding: 12px 60px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-top: auto; /* Прижимает кнопку к низу блока, если есть свободное пространство сверху */
+        }
+
+        @media (max-width: 850px) { /* Адаптив: при ширине экрана меньше 850px */
+            .description-card { flex-direction: column; } /* Карточка становится вертикальной */
+            .image-side { order: -1; padding: 20px; } /* Картинка перемещается вверх (order: -1 означает "отображать раньше") */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <header>
+            <div class="logo">ДОМКОТ</div>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="catalog.html">Features</a> <!-- Ссылка на каталог, но в других файлах используется list.html — проверьте соответствие -->
+                <a href="form.html">Order</a>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <div class="description-card">
+                <div class="info-side">
+                    <!-- ID для манипуляций через DOM -->
+                    <h1 id="bird-title">Птичка Керл</h1> <!-- Уникальный id для изменения стиля из JS -->
+                    <p>Знакомьтесь, это Керл. Ему 1 год, и он — главный будильник в нашем доме. Будить хозяев по утрам — его любимое хобби, и поверьте, у него отличный вокал!</p>
+                    <p>Этот желтый комочек каждое утро встречает рассвет. Птичка — настоящее солнце! И дело не только в ярко-желтом оперении.</p>
+
+                    <a href="form.html" class="btn-order">Заказать</a> <!-- Кнопка для перехода на форму заказа -->
+                </div>
+
+                <div class="image-side">
+                    <!-- Картинка с ID для JS событий -->
+                    <img src="bird.PNG" alt="Птичка Керл" class="bird-image" id="main-bird-img">
+                </div>
+            </div>
+        </main>
+
+        <footer>ДОМКОТ® 2026</footer>
+    </div>
+
+    <!-- ПОДКЛЮЧЕНИЕ JQUERY (Требование 3) -->
+    <script src="https://code.jquery.com"></script>
+
+    <!-- JS СКРИПТ (Требование 4, 5) -->
+    <script>
+        $(document).ready(function() {
+            // Изучение DOM: выбор элементов
+            const $birdImg = $('#main-bird-img'); // jQuery-объект для картинки
+            const $title = $('#bird-title');     // jQuery-объект для заголовка
+
+            // СОБСТВЕННЫЙ СКРИПТ: Динамика при наведении на фото
+            $birdImg.on('mouseenter', function() { // Событие: курсор мыши вошел на картинку
+                $(this).css('transform', 'scale(1.1) rotate(2deg)'); // Увеличиваем картинку на 10% и поворачиваем на 2 градуса
+                $title.css('color', '#007bff'); // Меняем цвет заголовка на синий
+
+                // СРЕДСТВА ОТЛАДКИ (Требование 2)
+                console.log("Интеракция: Пользователь навел на изображение птички");
+            });
+
+            $birdImg.on('mouseleave', function() { // Событие: курсор мыши покинул картинку
+                $(this).css('transform', 'scale(1) rotate(0deg)'); // Возвращаем исходный масштаб и угол поворота
+                $title.css('color', '#333'); // Возвращаем исходный цвет заголовка
+            });
+
+            // Работа с DOM: вывод информации о странице в консоль при загрузке
+            console.dir({
+                pageTitle: document.title,        // Название страницы из тега <title>
+                imageSource: $birdImg.attr('src'), // .attr('src') — получаем значение атрибута src картинки
+                screenWidth: window.innerWidth     // Ширина окна браузера
+            });
+        });
+    </script>
+</body>
+</html>
